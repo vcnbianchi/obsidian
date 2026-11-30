@@ -4,11 +4,11 @@
     "type": "split",
     "children": [
       {
-        "id": "758d353a0c515c43",
+        "id": "ebe7a6326b0cbdc6",
         "type": "tabs",
         "children": [
           {
-            "id": "0a967ab9d6576fe9",
+            "id": "3961b29be4c7639e",
             "type": "leaf",
             "state": {
               "type": "empty",
@@ -167,19 +167,25 @@
   },
   "left-ribbon": {
     "hiddenItems": {
-      "pdf-plus:PDF++: Toggle auto-copy": false,
-      "pdf-plus:PDF++: Toggle auto-focus": false,
-      "pdf-plus:PDF++: Toggle auto-paste": false,
+      "command-palette:Abrir paleta de comandos": false,
+      "audio-recorder:Começar/parar a gravação de áudio": false,
+      "obsidian-excalidraw-plugin:New drawing": false,
       "obsidian-git:Open Git source control": false,
       "graph:Abrir visualização em gráfico": false,
       "canvas:Criar novo canvas": false,
       "bases:Criar nova base": false
     }
   },
-  "active": "0a967ab9d6576fe9",
+  "active": "3961b29be4c7639e",
   "lastOpenFiles": [
-    "06-Livros/Entendendo Algoritmos - Aditya Y. Bhargava.pdf",
+    "06-Excalidraw/Indirect Speech Board.md",
     "05-Clips/Where teams and agents work together.md",
+    "06-Excalidraw/Drawing 2026-11-27 16.43.55.excalidraw.md",
+    "06-Excalidraw",
+    "00-Inbox/Setup - OmniHub.md",
+    "00-Inbox/Ideias de Projetos para Aprender Java.md",
+    "00-Inbox/ABAC vs RBAC.md",
+    "06-Livros/Entendendo Algoritmos - Aditya Y. Bhargava.pdf",
     "00-Inbox/Sem título.md",
     "05-Clips",
     "PLANO DE ESTUDOS.md",
@@ -206,10 +212,6 @@
     "01-Conceitos/Next.js.md",
     "01-Conceitos/JSX.md",
     "01-Conceitos/DOM.md",
-    "01-Conceitos/Busca Simples.md",
-    "01-Conceitos/Busca Binária.md",
-    "01-Conceitos/Array.md",
-    "01-Conceitos/AUR.md",
     "04-Anexos",
     "03-Indices",
     "02-Fontes",
