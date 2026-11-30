@@ -4,11 +4,11 @@
     "type": "split",
     "children": [
       {
-        "id": "9e49e5fd28ff00bb",
+        "id": "5720d376182fcf2b",
         "type": "tabs",
         "children": [
           {
-            "id": "6c7bf7dd5a6d13cd",
+            "id": "4b152a7d60108ee7",
             "type": "leaf",
             "state": {
               "type": "empty",
@@ -162,19 +162,9 @@
               "icon": "lucide-list",
               "title": "Sumário"
             }
-          },
-          {
-            "id": "c9768780907bc173",
-            "type": "leaf",
-            "state": {
-              "type": "git-view",
-              "state": {},
-              "icon": "git-pull-request",
-              "title": "Source Control"
-            }
           }
         ],
-        "currentTab": 2
+        "currentTab": 1
       }
     ],
     "direction": "horizontal",
@@ -189,11 +179,18 @@
       "obsidian-git:Open Git source control": false,
       "audio-recorder:Começar/parar a gravação de áudio": false,
       "command-palette:Abrir paleta de comandos": false,
-      "obsidian-excalidraw-plugin:New drawing": false
+      "obsidian-excalidraw-plugin:New drawing": false,
+      "pdf-plus:PDF++: Toggle auto-copy": false,
+      "pdf-plus:PDF++: Toggle auto-focus": false,
+      "pdf-plus:PDF++: Toggle auto-paste": false
     }
   },
-  "active": "0d2a4f9691dac0d5",
+  "active": "4b152a7d60108ee7",
   "lastOpenFiles": [
+    "07-Livros/Entendendo Algoritmos - Aditya Y. Bhargava.pdf",
+    "06-Excalidraw/Indirect Speech Board.md",
+    "07-Livros",
+    "00-Inbox/ABAC vs RBAC.md",
     "03-Indices/Desenvolvimento Web.md",
     "00-Inbox/Setup - OmniHub.md",
     "ABAC vs RBAC.md",
@@ -211,7 +208,6 @@
     "TaskNotes/Views/mini-calendar-default.base",
     "TaskNotes/Views/kanban-default.base",
     "TaskNotes/Views/calendar-default.base",
-    "TaskNotes/Views",
     "_mdbase/settings/dev.tasknotes.md",
     "_mdbase/contracts/tasknotes.settings/1.1.0.md",
     "_mdbase/contracts/mdbase.app-settings/2.0.0.md",
@@ -227,10 +223,7 @@
     "01-Conceitos/JSX.md",
     "00-Inbox/docs - next.md",
     "00-Inbox/aaa.md",
-    "03-Indices/aaa.md",
-    "03-Indices/Paradigmas de Programação.md",
     "04-Anexos/learn-props.avif",
-    "00-Inbox/Docs - Next.md",
     "Pasted image 20261120153146.png",
     "04-Anexos/learn-props.avif",
     "04-Anexos/learn-components.avif",

@@ -6,11 +6,11 @@
     "emojiStyle": "native",
     "iconColor": null,
     "recentlyUsedIcons": [
+      "LiBookMarked",
       "LiPaintbrush",
       "LiLightbulb",
       "LiExcalidrawIcon",
-      "LiLink2",
-      "LiPaperclip"
+      "LiLink2"
     ],
     "recentlyUsedIconsSize": 5,
     "rules": [],
@@ -41,5 +41,6 @@
   "04-Anexos": "LiPaperclip",
   "05-Clips": "LiLink2",
   "06-Excalidraw": "LiPaintbrush",
-  "PLANO DE ESTUDOS.md": "LiLightbulb"
+  "PLANO DE ESTUDOS.md": "LiLightbulb",
+  "07-Livros": "LiBookMarked"
 }
