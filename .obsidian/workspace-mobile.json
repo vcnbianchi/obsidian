@@ -4,11 +4,11 @@
     "type": "split",
     "children": [
       {
-        "id": "ebe7a6326b0cbdc6",
+        "id": "555912750ea6e41f",
         "type": "tabs",
         "children": [
           {
-            "id": "3961b29be4c7639e",
+            "id": "292ddb244563d870",
             "type": "leaf",
             "state": {
               "type": "empty",
@@ -161,9 +161,19 @@
           "icon": "lucide-ghost",
           "title": "calendar"
         }
+      },
+      {
+        "id": "8cb3817ef6bf460d",
+        "type": "leaf",
+        "state": {
+          "type": "git-view",
+          "state": {},
+          "icon": "git-pull-request",
+          "title": "Source Control"
+        }
       }
     ],
-    "currentTab": 0
+    "currentTab": 4
   },
   "left-ribbon": {
     "hiddenItems": {
@@ -176,7 +186,7 @@
       "bases:Criar nova base": false
     }
   },
-  "active": "3961b29be4c7639e",
+  "active": "292ddb244563d870",
   "lastOpenFiles": [
     "06-Excalidraw/Indirect Speech Board.md",
     "05-Clips/Where teams and agents work together.md",

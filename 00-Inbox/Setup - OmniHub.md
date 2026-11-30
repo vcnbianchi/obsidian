@@ -1,90 +1,103 @@
 /setup-matt-pocock-skills
 
-Configure este repositório do zero para o desenvolvimento do projeto **OmniHub**, utilizando uma metodologia rígida de Engenharia de Software conduzida por agentes de IA. Todo o contexto, visão, arquitetura, requisitos funcionais, requisitos não funcionais, guardrails e decisões em aberto do projeto estão descritos integralmente neste prompt e devem ser persistidos por você nos arquivos de governança e documentação do repositório (ex.: `AGENTS.md`, `GLOSSARY.md`, `docs/adrs/`, `docs/specs/` e demais artefatos do pipeline).
+Configure este repositório do zero para o desenvolvimento do **Back-end do projeto OmniHub**, utilizando uma metodologia rígida de Engenharia de Software conduzida por agentes de IA. **A princípio, este agente construirá exclusivamente o Back-end (API)**, o Front-end e demais clientes consumirão esta API via contrato OpenAPI.
+
+Todo o contexto, visão, arquitetura, requisitos funcionais, requisitos não funcionais, guardrails e decisões em aberto do projeto estão descritos integralmente neste prompt e devem ser persistidos por você nos arquivos de governança e documentação do repositório (ex.: `AGENTS.md`, `GLOSSARY.md`, `docs/adrs/`, `docs/specs/` e demais artefatos do pipeline).
 ## 1. Contexto, Visão do Produto e Princípios Norteadores
 
 - **Projeto:** **OmniHub**
-- **Propósito:** Plataforma web centralizada de gestão pessoal, **multiusuário** e sob **soberania de dados**, projetada para substituir aplicativos comerciais fragmentados (gestores de tarefas, agendas, controles financeiros e painéis avulsos) por um único hub operacional coeso, previsível e extensível.
+- **Propósito:** Plataforma centralizada de gestão pessoal, **multiusuário** e sob **soberania de dados**, projetada para reunir o máximo de funções hoje fragmentadas em aplicações separadas, indo de produtividade (tarefas, projetos, agenda, notificações, finanças) até utilitários e mídia pessoal (clima, rádio FM online, indexação e streaming de arquivos de áudio locais, entre outros), além de um futuro **servidor MCP** que permita à IA cruzar informações entre os diferentes módulos ativos do usuário.
+- **Módulos Ativáveis e Desativáveis:** pela alta diversidade de recursos que o hub terá ao longo do tempo, toda funcionalidade de domínio deve nascer como um **módulo plugável e passível de ativação/desativação** (por usuário e/ou instância), bloqueando acesso às suas rotas quando desabilitado.
 ### Princípios Norteadores
 
-1. **Centralização Real:** reunir tarefas, projetos, agenda, alertas, finanças e demais áreas pessoais em uma única interface e em um único banco relacional consistente, reduzindo troca de contexto.
+1. **Centralização Modular Real:** reunir múltiplas áreas da vida do usuário em um único núcleo de back-end e banco relacional consistente, com módulos independentes que podem ser ligados ou desligados sem impactar o restante do sistema.
 2. **Soberania de Dados e Self-Hosted First:** o sistema deve rodar integralmente em infraestrutura própria (máquina local, home server ou NAS via Docker) sem depender de serviços proprietários de nuvem, mantendo portabilidade total para deploy em servidor remoto (VPS ou cloud, como Oracle Cloud Infrastructure - OCI) via variáveis de ambiente.
-3. **Monólito Modular Disciplinado:** evitar a complexidade operacional de microsserviços distribuídos, mas preservar fronteiras rígidas de domínio dentro de uma única base de código e unidade de deploy.
-4. **Engenharia Orientada a Especificação e Testes:** nenhuma funcionalidade entra em produção sem requisitos claros, contratos tipados, invariantes de domínio formalizadas e testes automatizados.
-5. **Simplicidade Operacional:** priorizar topologia mínima de containers, baixo consumo de recursos (RAM/CPU) e backups triviais.
-## 2. Arquitetura e Stack Tecnológica Obrigatória
+3. **Monólito Modular Disciplinado (Spring Modulith):** evitar a complexidade operacional de microsserviços distribuídos, mas preservar fronteiras rígidas de domínio verificadas automaticamente em testes.
+4. **API Agnóstica de Cliente (Contract-First):** expor contratos RESTful documentados em OpenAPI 3 para atender futuramente Web, servidor MCP, Mobile e CLI/TUI sem acoplamento de apresentação.
+5. **Engenharia Orientada a Especificação e Testes:** nenhuma funcionalidade entra em produção sem requisitos claros, contratos tipados, invariantes de domínio formalizadas e testes automatizados.
+6. **Simplicidade Operacional:** priorizar topologia mínima de containers (`api` + `db`), consumo de memória ajustado para _self-hosting_ e backups triviais.
+## 2. Arquitetura e Stack Tecnológica Obrigatória (Back-end)
 
-|                                    |                                                    |                                                                                                                                                                                     |
-| ---------------------------------- | -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Camada**                         | **Tecnologia Definida**                            | **Papel no Sistema**                                                                                                                                                                |
-| **Arquitetura**                    | **Monólito Modular**                               | Separação estrita de domínios com deploy único e simples                                                                                                                            |
-| **Full-Stack (Web + API)**         | **Next.js (App Router)** em **TypeScript** estrito | Interface web, Server Components, Server Actions e Route Handlers (API) em um único runtime                                                                                         |
-| **UI e Estilização**               | **Tailwind CSS + shadcn/ui**                       | Base de estilização e componentes acessíveis (Radix UI); o Design System será definido à parte                                                                                      |
-| **Banco de Dados**                 | **PostgreSQL**                                     | Persistência relacional transacional única para todos os domínios e autenticação                                                                                                    |
-| **ORM e Migrations**               | **Drizzle ORM**                                    | Acesso SQL-first tipado, schemas isolados por módulo (`src/modules/**/schema.ts`) e migrations versionadas no PostgreSQL                                                            |
-| **Autenticação e Autorização**     | **Better Auth**                                    | Gestão de usuários, sessões, autenticação multiusuário (e-mail/senha, Microsoft, Google, Passkey e 2FA) e proteção de rotas, embutido no Next.js com adaptador Drizzle + PostgreSQL |
-| **Lint, Formatação e Fronteiras**  | **Biome + `dependency-cruiser`**                   | Formatação/lint rápido via Biome e validação automatizada de fronteiras entre módulos via `dependency-cruiser`                                                                      |
-| **Infraestrutura e Empacotamento** | **Dockerfile + Docker Compose (`compose.yml`)**    | Build multi-stage com `output: 'standalone'` e topologia enxuta de 2 containers (`app` + `db` com volume persistente)                                                               |
-### Estrutura de Fronteiras do Monólito Modular
+|                                    |                                                                 |                                                                                                                                                                                                                      |
+| ---------------------------------- | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Camada**                         | **Tecnologia Definida**                                         | **Papel no Sistema**                                                                                                                                                                                                 |
+| **Escopo Inicial**                 | **Somente Back-end (API)**                                      | Nenhum código de front-end será criado nesta etapa; a API expõe contrato OpenAPI 3 para futuros clientes                                                                                                             |
+| **Runtime / Linguagem**            | **Java 25 (BellSoft Liberica JDK/JRE 25)**                      | Aproveitando recursos modernos da plataforma (Virtual Threads, Records, Pattern Matching)                                                                                                                            |
+| **Framework & Arquitetura**        | **Spring Boot + Spring Modulith**                               | **Monólito Modular** com DI, verificação automática de fronteiras (`ApplicationModules.verify()`), eventos de domínio, _outbox_ transacional e base pronta para streaming de áudio, jobs (`@Scheduled`) e WebSockets |
+| **Banco de Dados**                 | **PostgreSQL**                                                  | Persistência relacional transacional única para todos os domínios e autenticação                                                                                                                                     |
+| **Migrations**                     | **Flyway**                                                      | Migrations SQL versionadas e determinísticas no PostgreSQL                                                                                                                                                           |
+| **Autenticação e Autorização**     | **Spring Security** (embutido no PostgreSQL — **sem Keycloak**) | Gestão de usuários, sessões/tokens, e-mail/senha, OAuth2 (Microsoft Graph e Google), **Passkey (WebAuthn nativo)** e **2FA (TOTP)**                                                                                  |
+| **Documentação de Contrato**       | **OpenAPI 3 (`springdoc-openapi`)**                             | Geração automática do contrato `openapi.json` / Swagger UI para futuros clientes tipados (Web, MCP, CLI)                                                                                                             |
+| **Infraestrutura e Empacotamento** | **Dockerfile (Liberica 25) + Docker Compose (`compose.yml`)**   | Build multi-stage com BellSoft Liberica 25 e topologia enxuta de 2 containers (`api` + `db` PostgreSQL com volume persistente)                                                                                       |
+### Estrutura de Fronteiras do Monólito Modular (Spring Modulith)
 
-Para impedir que o Next.js se transforme em um monólito acoplado onde regras de negócio se misturam a componentes React e rotas HTTP:
+- **Pacote raiz da aplicação:** cada domínio reside em seu próprio pacote-módulo de primeiro nível (ex.: `modules` ou estrutura padrão do Spring Modulith: `auth`, `registry`; e futuramente `tasks`, `calendar`, `dashboard`, `notifications`, `finances`, `radio`, `audio`, `mcp`).
+- **Encapsulamento Estrito:**
 
-- **`src/app/` (Camada de Entrega Fina):** responsável apenas por roteamento, composição de páginas, Server Actions e Route Handlers. Não pode conter regras de negócio complexas nem queries diretas de domínio; apenas valida sessão/payload e delega aos módulos.
-- **`src/modules/<dominio>/` (Módulos de Domínio Isolados):** cada módulo encapsula suas próprias entidades, schema Drizzle (`schema.ts`), regras de negócio, casos de uso, persistência/queries e testes.
-    - Na Fase 1 (MVP), o foco é o módulo de autenticação/usuários (`auth`), mantendo a arquitetura preparada para plugar os domínios futuros (`tasks`, `calendar`, `dashboard`, `notifications`, `finances`, entre outros).
-    - O `drizzle.config.ts` deve descobrir os schemas de domínio automaticamente via padrão `src/modules/**/schema.ts`.
-    - Cada módulo expõe um único ponto de entrada público (`index.ts`) com serviços, tipos e contratos permitidos para outros módulos e para `src/app/`.
-    - Imports que atravessem a fronteira interna de outro módulo (qualquer arquivo dentro de `src/modules/<dominio>/*` fora do `index.ts`) devem ser bloqueados automaticamente via **`dependency-cruiser`** rodando nos scripts de checagem/CI.
-- **`src/shared/` (Infraestrutura Compartilhada):** conexão com PostgreSQL/Drizzle, configuração base do Better Auth, utilitários de data/fuso horário e tratamento padronizado de erros (primitivos do `shadcn/ui` em `src/components/ui/` ou `src/shared/ui/`).
+    - Apenas a API pública do módulo (pacote raiz do módulo ou pacotes explicitamente expostos via `@NamedInterface`) pode ser acessada por outros módulos.
+    - Implementações internas (`internal` subpackages: repositórios, entidades privadas, detalhes de persistência) ficam inacessíveis a outros módulos.
+    - A regra de fronteiras é verificada obrigatoriamente em toda execução de testes via `ApplicationModules.of(Application.class).verify()`.
+    - Comunicação desacoplada entre módulos ocorre via serviços públicos exportados ou **Application Events** gerenciados pelo Spring Modulith.
+- **Pacote `shared` (Infraestrutura Compartilhada):** apenas utilitários transversais, tratamento global de exceções (`ProblemDetail` RFC 7807), configuração base de segurança/OpenAPI e abstrações sem regra de domínio.
 ### Infraestrutura Self-Hosted First e Portabilidade
 
-- **Topologia padrão (`compose.yml`):** apenas 2 serviços — `app` (Next.js _standalone_) e `db` (PostgreSQL oficial com volume persistente).
-- **Configuração por Ambiente (`.env`):** toda configuração sensível ou específica de ambiente (connection string do PostgreSQL, segredo do Better Auth, URL base pública, credenciais OAuth de Google e Microsoft Graph, fuso horário) é injetada via variáveis de ambiente, garantindo que o mesmo artefato Docker rode sem alterações em máquina local, home server/NAS ou servidor remoto (VPS/OCI).
-- **Zero Vendor Lock-in:** proibida qualquer dependência de recursos exclusivos de provedores de nuvem (como Vercel Cron, KV proprietário ou auth gerenciado externo).
-## 3. Escopo Funcional — Fase 1 (MVP)
+- **Topologia padrão (`compose.yml`):** apenas 2 serviços — `api` (imagem multi-stage baseada em **BellSoft Liberica 25**) e `db` (PostgreSQL oficial com volume persistente).
+- **Configuração por Ambiente (`.env`):** toda configuração sensível ou específica de ambiente (datasource PostgreSQL, segredos de assinatura/criptografia, URL base pública, credenciais OAuth de Google e Microsoft Graph, fuso horário, parâmetros de JVM e futuros volumes locais de áudio) é injetada via variáveis de ambiente.
+- **Zero Vendor Lock-in:** proibida qualquer dependência de serviços proprietários de nuvem.
+## 3. Escopo Funcional — Fase 1 (MVP do Back-end)
 
-A princípio, o **MVP (Fase 1)** contempla exclusivamente a espinha dorsal do repositório e o módulo completo de **Autenticação e Multiusuário**. Os demais módulos de domínio (tarefas, agenda, dashboard, notificações, finanças e integrações futuras) serão especificados e planejados em tarefas posteriores, sem implementação nesta fase.
-### Autenticação e Multiusuário (`auth` via Better Auth)
-- **Métodos de Login Habilitados:**
-    - **E-mail e senha**
-    - **Microsoft** (OAuth / Microsoft Graph)
-    - **Google** (OAuth)
-    - **Passkey** (WebAuthn via plugin oficial do Better Auth)
-    - **2FA** (autenticação em dois fatores via plugin oficial do Better Auth)
-- **Gestão de Sessões e Persistência:** usuários, sessões, passkeys, fatores 2FA e contas conectadas persistidos no PostgreSQL via adaptador oficial do **Drizzle ORM**.
-- **Suporte Multiusuário Nativo:** toda entidade de domínio do sistema pertence explicitamente a um usuário (`userId`), garantindo isolamento completo de dados entre contas desde o início.
-- **Proteção** _**Deny-by-Default**_**:** nenhuma página autenticada, Server Action ou Route Handler expõe ou altera dados sem validação prévia de sessão válida e verificação explícita de propriedade do recurso (_ownership check_).
-- **Fundação para Integrações (Google e Microsoft Graph):** estruturar o vínculo de contas OAuth de Google e Microsoft de forma limpa para suportar escopos e integrações futuras sem retrabalho.
+A princípio, o **MVP (Fase 1)** contempla exclusivamente a espinha dorsal do Back-end em **Java Liberica 25 + Spring Boot**, a fundação do **Module Registry** (módulos ativáveis/desativáveis) e o módulo completo de **Autenticação e Multiusuário**.
+
+Todos os demais módulos de domínio (tarefas, agenda, dashboard, notificações, finanças, clima, rádio FM online, indexação/streaming de áudio local) e o **servidor MCP** (seja via Spring AI MCP Server ou cliente separado) serão especificados e planejados em tarefas posteriores, sem implementação nesta fase.
+### 1. Autenticação e Multiusuário (`auth` via Spring Security + PostgreSQL)
+
+- **Métodos de Login Habilitados (sem Keycloak):**
+    - **E-mail e senha** (hashing seguro com Argon2 ou BCrypt)
+    - **Microsoft** (OAuth2 / Microsoft Graph)
+    - **Google** (OAuth2)
+    - **Passkey** (WebAuthn nativo do Spring Security)
+    - **2FA** (TOTP + códigos de recuperação)
+- **Suporte Multiusuário Nativo:** toda entidade de domínio do sistema pertence explicitamente a um usuário (`user_id`), garantindo isolamento completo de dados entre contas desde o início.
+- **Proteção** _**Deny-by-Default**_**:** cadeia de filtros do Spring Security bloqueando todas as rotas por padrão (liberando explicitamente apenas endpoints públicos de autenticação/healthcheck) e validação obrigatória de propriedade do recurso (_ownership check_).
+- **Fundação para Integrações (Google e Microsoft Graph):** persistência segura (criptografada em repouso) de contas vinculadas e tokens/escopos OAuth para suportar integrações futuras sem retrabalho.
+### 2. Fundação do Module Registry (Módulos Ativáveis/Desativáveis)
+
+- Arquitetura base para registro declarativo de módulos (identificador, metadados, estado de ativação por usuário e/ou instância).
+- Mecanismo de guarda (ex.: anotação customizada `@RequiresModule("...")` + interceptor/filter ou Spring Security authorization) que rejeita requisições a endpoints pertencentes a módulos desativados.
+- Endpoint de consulta de módulos ativos para que futuros clientes (como o Front-end React + Vite e o servidor MCP) saibam dinamicamente quais funcionalidades estão habilitadas.
 ## 4. Requisitos Não Funcionais (RNFs)
 
-- **Segurança e Privacidade:** _deny-by-default_ em todas as rotas, Server Actions e endpoints; queries obrigatoriamente filtradas por `userId`; segredos e credenciais OAuth exclusivamente via variáveis de ambiente (`.env`), nunca hardcoded ou versionados.
+- **Segurança e Privacidade:** _deny-by-default_ no Spring Security; queries obrigatoriamente escopadas por `user_id`; tokens OAuth externos e segredos 2FA criptografados em repouso; credenciais exclusivamente via variáveis de ambiente (`.env`), nunca hardcoded ou versionadas.
 - **Pirâmide de Testes Automatizados:**
-    - Testes unitários obrigatórios para regras puras de domínio, validações e guardas de autorização.
-    - Testes de integração contra **PostgreSQL real** validando persistência, schemas/migrations Drizzle, fluxos do Better Auth (incluindo Passkey/2FA/OAuth) e isolamento multiusuário.
-    - Testes E2E cobrindo os fluxos críticos de autenticação e acesso protegido do MVP.
-- **Integridade de Dados e Contratos:** migrations versionadas e determinísticas no PostgreSQL via Drizzle; validação explícita de payloads com schema (ex.: Zod) nas fronteiras da aplicação; TypeScript estrito sem `any` ou supressões injustificadas.
-- **Desempenho e Footprint Self-Hosted:** build Next.js `standalone` enxuto, baixo consumo de RAM e CPU em repouso para rodar com folga em hardware doméstico/NAS ou instâncias gratuitas/básicas em nuvem (ex.: OCI).
-- **Manutenibilidade Verificável:** typecheck estrito, formatação/lint via **Biome** e checagem automatizada de fronteiras modulares via **`dependency-cruiser`**.
-- **Portabilidade e Backup:** subida reproduzível via `docker compose up` (`compose.yml`), volume persistente isolado para o serviço `db` e rotina simples de backup/restore via `pg_dump` / `pg_restore`.
+    - **Testes Unitários (JUnit 5):** obrigatórios para regras puras de domínio, validações, regras de 2FA/Passkey e lógica do _Module Registry_.
+    - **Testes de Arquitetura (Spring Modulith):** `ApplicationModules.verify()` obrigatório na suíte para impedir qualquer violação de fronteira entre módulos.
+    - **Testes de Integração (Testcontainers + PostgreSQL real):** validando migrations Flyway, persistência, fluxos de autenticação (e-mail/senha, OAuth2, Passkey, 2FA), bloqueio de módulos desativados e isolamento multiusuário.
+- **Integridade de Dados e Contratos:** migrations Flyway versionadas e determinísticas; validação estrita de entrada com Jakarta Validation (`@Valid`); respostas de erro padronizadas em **RFC 7807 (`ProblemDetail`)**; especificação OpenAPI 3 sempre sincronizada com os endpoints.
+- **Desempenho e Footprint Self-Hosted:** tuning consciente da JVM (Liberica 25) para rodar com baixo consumo de RAM em hardware doméstico/NAS ou instâncias gratuitas/básicas (ex.: OCI), com _Virtual Threads_ habilitadas.
+- **Manutenibilidade Verificável:** formatação e análise estática automatizadas no build, build reproduzível e código limpo, modular e idiomático em Java 25.
+- **Portabilidade e Backup:** subida reproduzível via `docker compose up` (`compose.yml`), volume persistente isolado para o serviço `db` e backup/restore simples via `pg_dump` / `pg_restore`.
 ## 5. Metodologia e Guardrails Inegociáveis para os Agentes
 
 1. **Seguir o Pipeline Sequencial:** respeitar rigorosamente o fluxo `setup-matt-pocock-skills` → `grill-with-docs` (`GLOSSARY.md` + ADRs) → `to-spec` → `to-tickets` → `implement` / `tdd`. Não pular etapas e não escrever código de funcionalidades antes de fechar ADRs e especificações.
-2. **Isolamento Estrito de Módulos:** nunca importar arquivos internos de outro módulo (`src/modules/A` não importa internals de `src/modules/B`) e nunca fazer query direta em tabelas de outro domínio; toda comunicação entre módulos passa exclusivamente pelo `index.ts` público ou eventos de domínio, validado pelo `dependency-cruiser`.
-3. **TDD Obrigatório em Invariantes Críticas:** nenhuma regra crítica (autenticação, 2FA/Passkey, proteção _deny-by-default_, isolamento por `userId` e futuras invariantes de domínio) pode ser implementada sem testes automatizados comprovando tanto o caminho feliz quanto tentativas de violação.
-4. **Consistência de UI:** utilizar exclusivamente **Tailwind CSS + shadcn/ui** e os tokens definidos posteriormente via _skill_ `craft`, evitando CSS solto ou componentes duplicados.
+2. **Escopo Estrito de Back-end:** não criar projetos, pastas ou dependências de front-end (Node/React/Vite) nesta fase. Focar 100% na API em Java Liberica 25 + Spring Boot.
+3. **Isolamento Estrito de Módulos (Spring Modulith):** nunca violar fronteiras de pacotes internos (`internal`) entre módulos e nunca acessar tabelas/repositórios de outro domínio diretamente; toda verificação de fronteiras deve passar no `ApplicationModules.verify()`.
+4. **TDD Obrigatório em Invariantes Críticas:** nenhuma regra crítica (autenticação, 2FA/Passkey, proteção _deny-by-default_, isolamento por `user_id`, bloqueio de módulos desativados e futuras invariantes de domínio) pode ser implementada sem testes automatizados comprovando tanto o caminho feliz quanto tentativas de violação.
 5. **Governança por ADRs e Glossário:** tratar os arquivos de governança do repositório, o `GLOSSARY.md` e os ADRs como contratos vinculantes. Qualquer alteração de stack, contrato ou fronteira arquitetural exige registro prévio em ADR.
-6. **Idioma e Padronização:** manter a documentação de domínio (`GLOSSARY.md`, ADRs, especificações) em **Inglês (EUA)**, com identificadores de código em inglês padronizado e linguagem ubíqua consistente. Responder diretamente ao desenvolvedor em Português (BR)
+6. **Idioma e Padronização:** manter a documentação de domínio (`GLOSSARY.md`, ADRs, especificações) em **Inglês (EUA)**, com identificadores de código Java em inglês padronizado e linguagem ubíqua consistente.
 ## 6. Backlog de ADRs Pendentes para Mapear no Repositório
 
-Com a stack principal, o ORM (**Drizzle**), o linter/guard de fronteiras (**Biome + `dependency-cruiser`**) e a base de UI (**Tailwind CSS + shadcn/ui**, com Design System a ser criado via _skill_ `craft`) já definidos, registre apenas o ADR pendente do MVP para ser refinado na próxima etapa (`grill-with-docs`), **sem decidir unilateralmente agora**:
+Com o escopo inicial restrito ao Back-end e a stack base fechada (**Java Liberica 25 + Spring Boot + Spring Modulith + PostgreSQL + Flyway + Spring Security e-mail/senha, Microsoft, Google, Passkey, 2FA + OpenAPI 3 + Docker `compose.yml`**), registre os 3 ADRs pendentes do MVP para serem refinados na próxima etapa (`grill-with-docs`), **sem decidir unilateralmente agora**:
 
-- **ADR-001 (Crítica — MVP):** Detalhamento operacional da Arquitetura de Autenticação com **Better Auth + Drizzle + PostgreSQL** — políticas de expiração/renovação de sessões, fluxos de vinculação de contas (e-mail/senha, Microsoft, Google, Passkey e 2FA), escopos iniciais de OAuth, armazenamento seguro de tokens de provedores externos e padrão de _ownership check_ nas fronteiras de `src/app/`.
+- **ADR-001 (Crítica — Pré-MVP):** Ferramentas de Build, Persistência e Qualidade no ecossistema Java 25 — escolha entre **Gradle (Kotlin DSL)** vs. **Maven**, camada de persistência (**Spring Data JPA** vs. **Spring Data JDBC** vs. **jOOQ**), versão exata do Spring Boot compatível com Liberica 25 e padronização de formatação/lint (ex.: Spotless + Checkstyle/ErrorProne).
+- **ADR-002 (Crítica — MVP):** Arquitetura detalhada de Autenticação com **Spring Security + PostgreSQL** — estratégia de sessão/token para suportar SPA web futura e futuros clientes (sessão _stateful_ via cookie `HttpOnly` + CSRF vs. JWT/opaque tokens), integração de e-mail/senha, Microsoft Graph, Google, Passkey (WebAuthn) e 2FA (TOTP), criptografia de tokens OAuth em repouso e padrão de _ownership check_.
+- **ADR-003 (Alta — MVP):** Contrato arquitetural do **Module Registry (Módulos Ativáveis/Desativáveis)** — formato do registro/manifesto de módulos, granularidade de ativação (por instância, por usuário ou ambos), comportamento de autorização quando um módulo está desativado e contrato do endpoint de descoberta para futuros clientes (Web e MCP).
 
-_(Decisões arquiteturais de módulos futuros — como tarefas, agenda, jobs em segundo plano, sincronização bidirecional e finanças — serão registradas em novos ADRs apenas quando cada módulo entrar no ciclo de planejamento.)_
+_(Decisões arquiteturais de módulos futuros — como tarefas, agenda, indexação/streaming de áudio local, rádio FM, finanças e o servidor MCP — serão registradas em novos ADRs apenas quando cada módulo entrar no ciclo de planejamento.)_
+
 ## 7. Saída Esperada Deste Setup Inicial
 
 Execute o `/setup-matt-pocock-skills` incorporando integralmente todo o contexto deste prompt para:
-1. Criar e configurar os arquivos de instrução/governança dos agentes no repositório (ex.: `AGENTS.md` e configurações das _skills_) consolidando a visão do produto, a stack fechada (**Next.js + PostgreSQL + Drizzle ORM + Better Auth [e-mail/senha, Microsoft, Google, Passkey, 2FA] + Tailwind CSS + shadcn/ui + Biome + `dependency-cruiser` + Docker `compose.yml`**), as fronteiras do Monólito Modular, os RNFs e os guardrails acima — de forma 100% autocontida.
-2. Estruturar os diretórios de documentação (`docs/adrs/`, `docs/specs/`, `GLOSSARY.md`) com o vocabulário inicial e o backlog mapeado com o **ADR-001**.
-3. **Não** gerar código de aplicação nem decidir o ADR em aberto nesta etapa — ao concluir o setup, apresente um resumo do que foi configurado e indique que estamos prontos para iniciar a sessão de `grill-with-docs` sobre o **ADR-001**.
-4. Caso haja alguma lacuna no projeto, sempre pergunte-me diretamente, nunca assuma nada sozinho.
+
+1. Criar e configurar os arquivos de instrução/governança dos agentes no repositório (ex.: `AGENTS.md` e configurações das _skills_) consolidando a visão do produto, o escopo exclusivo de **Back-end**, a stack fechada (**Java Liberica 25 + Spring Boot + Spring Modulith + PostgreSQL + Flyway + Spring Security e-mail/senha, Microsoft, Google, Passkey, 2FA + OpenAPI 3 + Docker `compose.yml`**), o conceito de módulos ativáveis/desativáveis, os RNFs e os guardrails acima — de forma 100% autocontida.
+2. Estruturar os diretórios de documentação (`docs/adrs/`, `docs/specs/`, `GLOSSARY.md`) com o vocabulário inicial e o backlog mapeado com os 3 ADRs do MVP (`ADR-001` a `ADR-003`).
+3. **Não** gerar código de aplicação nem decidir os ADRs em aberto nesta etapa ao concluir o setup, apresente um resumo do que foi configurado e indique que estamos prontos para iniciar a sessão de `grill-with-docs` começando pelos **ADR-001**, **ADR-002** e **ADR-003**.

@@ -4,11 +4,11 @@
     "type": "split",
     "children": [
       {
-        "id": "fbddaa7767a48006",
+        "id": "9e49e5fd28ff00bb",
         "type": "tabs",
         "children": [
           {
-            "id": "fc107b4892f49ef9",
+            "id": "6c7bf7dd5a6d13cd",
             "type": "leaf",
             "state": {
               "type": "empty",
@@ -192,8 +192,9 @@
       "obsidian-excalidraw-plugin:New drawing": false
     }
   },
-  "active": "fc107b4892f49ef9",
+  "active": "0d2a4f9691dac0d5",
   "lastOpenFiles": [
+    "03-Indices/Desenvolvimento Web.md",
     "00-Inbox/Setup - OmniHub.md",
     "ABAC vs RBAC.md",
     "02-Fontes/Documentação - Next.js.md",
@@ -232,7 +233,6 @@
     "00-Inbox/Docs - Next.md",
     "Pasted image 20261120153146.png",
     "04-Anexos/learn-props.avif",
-    "03-Indices/Desenvolvimento Web.md",
     "04-Anexos/learn-components.avif",
     "04-Anexos/learn-html-and-dom.avif"
   ]
