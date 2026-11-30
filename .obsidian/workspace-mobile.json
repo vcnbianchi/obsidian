@@ -4,17 +4,31 @@
     "type": "split",
     "children": [
       {
-        "id": "758d353a0c515c43",
+        "id": "ff03ebe3165aae88",
         "type": "tabs",
         "children": [
           {
-            "id": "0a967ab9d6576fe9",
+            "id": "05687d48ee2d6bba",
             "type": "leaf",
             "state": {
-              "type": "empty",
-              "state": {},
+              "type": "markdown",
+              "state": {
+                "file": "PLANO DE ESTUDOS.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": true,
+                "backlinkOpts": {
+                  "collapseAll": false,
+                  "extraContext": false,
+                  "sortOrder": "alphabetical",
+                  "showSearch": false,
+                  "searchQuery": "",
+                  "backlinkCollapsed": false,
+                  "unlinkedCollapsed": true
+                }
+              },
               "icon": "lucide-file",
-              "title": "Nova aba"
+              "title": "PLANO DE ESTUDOS"
             }
           }
         ]
@@ -56,7 +70,7 @@
         }
       },
       {
-        "id": "3723d037499bee28",
+        "id": "3e9e347e5b8a69ab",
         "type": "leaf",
         "state": {
           "type": "search",
@@ -73,7 +87,7 @@
         }
       },
       {
-        "id": "52aa244b0be5d7c4",
+        "id": "9ac0fda6d65f474c",
         "type": "leaf",
         "state": {
           "type": "tag",
@@ -88,7 +102,7 @@
         }
       },
       {
-        "id": "7c488a23c7335250",
+        "id": "986ec2ba84554193",
         "type": "leaf",
         "state": {
           "type": "bookmarks",
@@ -167,52 +181,31 @@
   },
   "left-ribbon": {
     "hiddenItems": {
-      "pdf-plus:PDF++: Toggle auto-copy": false,
-      "pdf-plus:PDF++: Toggle auto-focus": false,
-      "pdf-plus:PDF++: Toggle auto-paste": false,
-      "obsidian-git:Open Git source control": false,
+      "audio-recorder:Começar/parar a gravação de áudio": false,
+      "obsidian-excalidraw-plugin:New drawing": false,
       "graph:Abrir visualização em gráfico": false,
       "canvas:Criar novo canvas": false,
-      "bases:Criar nova base": false
+      "bases:Criar nova base": false,
+      "obsidian-git:Open Git source control": false,
+      "command-palette:Abrir paleta de comandos": false
     }
   },
-  "active": "0a967ab9d6576fe9",
+  "active": "05687d48ee2d6bba",
   "lastOpenFiles": [
-    "06-Livros/Entendendo Algoritmos - Aditya Y. Bhargava.pdf",
+    "00-Inbox/Setup - OmniHub.md",
+    "00-Inbox/Ideias de Projetos para Aprender Java.md",
+    "ABAC vs RBAC.md",
     "05-Clips/Where teams and agents work together.md",
-    "00-Inbox/Sem título.md",
     "05-Clips",
+    "README.md",
     "PLANO DE ESTUDOS.md",
+    "06-Livros/Entendendo Algoritmos - Aditya Y. Bhargava.pdf",
+    "00-Inbox/Sem título.md",
     "06-Livros",
     "00-Inbox",
-    "01-Conceitos/Lista Encadeada.md",
-    "04-Anexos/learn-props.avif",
-    "04-Anexos/learn-html-and-dom.avif",
-    "04-Anexos/learn-components.avif",
-    "03-Indices/Paradigmas de Programação.md",
-    "03-Indices/Desenvolvimento Web.md",
-    "03-Indices/Arch Linux.md",
-    "03-Indices/Algoritmos e Estrutura de Dados.md",
-    "02-Fontes/Livro - Entendendo Algoritmos.md",
-    "02-Fontes/Documentação - Next.js.md",
-    "01-Conceitos/yay.md",
-    "01-Conceitos/pacman.md",
-    "01-Conceitos/Selection Sort.md",
-    "01-Conceitos/React.md",
-    "01-Conceitos/Programação Imperativa.md",
-    "01-Conceitos/Programação Declarativa.md",
-    "01-Conceitos/PPA.md",
-    "01-Conceitos/Notação Big O.md",
-    "01-Conceitos/Next.js.md",
-    "01-Conceitos/JSX.md",
-    "01-Conceitos/DOM.md",
-    "01-Conceitos/Busca Simples.md",
-    "01-Conceitos/Busca Binária.md",
-    "01-Conceitos/Array.md",
-    "01-Conceitos/AUR.md",
-    "04-Anexos",
-    "03-Indices",
-    "02-Fontes",
-    "01-Conceitos"
+    "Spring.md",
+    "Spring Framework.md",
+    "Linguagem C.md",
+    "Sistemas Distribuídos.md"
   ]
 }
